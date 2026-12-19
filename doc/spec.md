@@ -24,12 +24,12 @@ day-and-night/
 │   └── fixtures.json    # 検証用データ（PC版が書き出し、各版のテストが読む）
 ├── desktop/             # PC版（Python）
 ├── web/                 # Web版（HTML、CSS、JavaScript）
-└── android/             # Android版（Kotlin。web/public/ を同梱する）
+└── android/             # Android版（Kotlin。Web版をKotlinに移したもの）
 ```
 
-各版は、実行時には互いに依存しない。計算方法はPC版を正とし、`desktop/tools/export_shared_data.py` が書き出す検証用データ（`testdata/fixtures.json`）で、Web版の計算が一致することを確かめる。Web版の海岸線データ（`web/public/data/coastline.json`）も同じスクリプトで書き出す。配信するファイルなので、Web版の中に置く。
+各版は、実行時には互いに依存しない。計算方法はPC版を正とし、`desktop/tools/export_shared_data.py` が書き出す検証用データ（`testdata/fixtures.json`）で、Web版とAndroid版の計算が一致することを確かめる。Web版の海岸線データ（`web/public/data/coastline.json`）も同じスクリプトで書き出す。配信するファイルなので、Web版の中に置く。
 
-Android版はWeb版の `web/public/` をビルド時に取り込むため、計算と画面の実装を持たない。
+Android版は、Web版のJavaScriptをKotlinに移した計算と画面を持つ。海岸線はWeb版の `web/public/data/coastline.json` をビルド時に取り込み、複製を持たない。
 
 ## 2. 計算方法
 

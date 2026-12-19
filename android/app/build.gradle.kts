@@ -1,70 +1,83 @@
-import groovy.json.JsonSlurper
-
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
-// The web version bundled in this app (doc/android/spec.md).
-val webDir: File = rootProject.projectDir.resolve("../web").canonicalFile
-val webVersion: String = (JsonSlurper().parse(webDir.resolve("package.json")) as Map<*, *>)["version"] as String
-val webVersionCode: Int = webVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
-    major * 10000 + minor * 100 + patch
-}
+// Release signing key, given by environment variables (see doc/spec.md, chapter 11)
+val keystoreFile: String? = System.getenv("ANDROID_KEYSTORE_FILE")
 
 android {
-    namespace = "io.github.circleratio.dayandnight"
+    namespace = "io.github.circleratio.daynight"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "io.github.circleratio.dayandnight"
+        applicationId = "io.github.circleratio.daynight"
         minSdk = 26
-        targetSdk = 37
-        // Same as the web version (web/package.json).
-        versionCode = webVersionCode
-        versionName = webVersion
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
-    buildFeatures {
-        buildConfig = true
-    }
-
-    sourceSets {
-        getByName("main") {
-            // Bundle web/public as is, without copying it.
-            assets.directories.add(webDir.resolve("public").path)
-        }
-    }
+    // The coastline is shared with the web version, not copied
+    sourceSets["main"].assets.directories.add("../../web/public/data")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        compose = true
+    }
+
     testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            all {
-                it.systemProperty("web.dir", webDir.path)
-            }
-        }
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.activity)
-    implementation(libs.androidx.webkit)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
 
-    testImplementation(libs.junit4)
+    testImplementation(libs.junit)
+    testImplementation(libs.org.json)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.junit)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

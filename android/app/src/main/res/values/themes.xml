@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Light only, like the web version; the screen itself is drawn by Compose -->
     <style name="Theme.DayAndNight" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
     </style>
+    <color name="background">#F3F4F6</color>
 </resources>

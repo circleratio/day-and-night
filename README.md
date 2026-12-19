@@ -6,7 +6,7 @@
 |---|---|---|
 | PC版 | `desktop/` | PythonでPC内のWebサーバーを起動し、ブラウザで使います |
 | Web版 | `web/` | スマートフォンやPCのブラウザだけで動くWebアプリです。ホーム画面に追加でき、オフラインでも使えます |
-| Android版 | `android/` | Androidのアプリです。Web版をそのまま同梱しているので、インストールすればインターネットに接続せずに使えます |
+| Android版 | `android/` | Androidの端末にインストールして使うアプリです。画面と操作はWeb版と同じで、インターネットに接続せずに使えます |
 
 どの版も、同じ計算方法で同じ結果を表示します。
 
@@ -72,7 +72,7 @@ GitHub Pagesで配信する場合は、リポジトリの Settings → Pages で
 
 ## Android版
 
-Web版と同じ画面を、アプリとして使えます。インストールした後は、インターネットに接続していなくても使えます。インターネットへのアクセス権限は使いません。
+Web版と同じ画面と操作を、Androidのアプリとして使えます。インストールした後は、インターネットに接続していなくても使えます。通信も、位置情報などの権限も使いません。
 
 ### 必要環境
 
@@ -80,11 +80,15 @@ Web版と同じ画面を、アプリとして使えます。インストール�
 
 ### インストール
 
-APK（`android/app/build/outputs/apk/debug/app-debug.apk`。作りかたは「開発者向け」を参照）を端末にコピーして開き、インストールします。「提供元不明のアプリ」のインストールを許可する必要があります。PCに端末をつないでいる場合は `adb install -r app-debug.apk` でも入れられます。
+1. 端末のブラウザ（Chromeなど）で、GitHubの [Releases](https://github.com/circleratio/day-and-night/releases) を開き、`day-and-night-<版>.apk` をダウンロードします。
+2. ダウンロードしたファイルを開きます。初めての場合は、提供元不明のアプリのインストールを、ブラウザに許可するよう求められるので、許可します。
+3. インストール後は、ホーム画面の「昼夜の長さ」から起動します。
+
+新しい版も同じ手順でインストールすると、上書きで更新されます。
 
 ### 使いかた
 
-アプリ「昼夜の長さ」を起動します。操作はWeb版と同じです。
+Web版と同じです。画面を横向きにすると、入力欄と3D表示が左右に並びます。向きを変えたり、ほかのアプリから戻ったりしても、入力した内容は残ります。
 
 ## 結果の見方
 
@@ -126,13 +130,41 @@ npm run update-sw       # public/ のファイルを変えた後に実行する
 
 Android版（JDK 17以上と、Platform 37.2を含むAndroid SDKが必要です。SDKの場所は環境変数 `ANDROID_HOME` か `android/local.properties` の `sdk.dir` で指定します）:
 
-```powershell
+```sh
 cd android
-.\gradlew testDebugUnitTest     # 単体テスト（端末は不要）
-.\gradlew assembleDebug         # APKを作る
+./gradlew test                 # テスト（画面のテストも、端末なしで実行します）
+./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk を作る
+adb install -r app/build/outputs/apk/debug/app-debug.apk   # 接続した端末に入れる
 ```
 
-Android版は `web/public/` をビルドのたびにそのまま取り込みます。Web版を変えたら、Android版はビルドし直すだけで同じ内容になります。バージョンも `web/package.json` の `version` に合わせます。
+画面のテストを実行すると、確認用の画面の画像が `android/app/build/screenshots/` に保存されます。
+
+Android版は、Web版の計算と画面をKotlinに移したものです。計算方法、都市の一覧を変えたときは、`android/app/src/main/java/.../model/` もWeb版と同じ内容に合わせます。海岸線（`web/public/data/coastline.json`）と検証用データ（`testdata/fixtures.json`）は、Web版と同じファイルを直接読みます。
+
+### Android版をリリースする
+
+`android/app/build.gradle.kts` の `versionName` と `versionCode` を上げてコミットし、同じ版のタグをpushします。GitHub Actions（`.github/workflows/android.yml`）がテストを実行し、署名付きのAPKをReleasesに載せます。タグと `versionName` が合わない場合は失敗します。
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+最初に一度だけ、署名鍵を作ってGitHubのSecretsに登録します。鍵とパスワードは、なくすと同じアプリとして更新できなくなるため、リポジトリの外に安全に保管してください。
+
+```sh
+keytool -genkeypair -keystore release.jks -alias day-and-night -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 release.jks          # 出力を ANDROID_KEYSTORE_BASE64 に登録する
+```
+
+| Secret（Settings → Secrets and variables → Actions） | 内容 |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | 上の `base64` の出力 |
+| `ANDROID_KEYSTORE_PASSWORD` | 鍵ファイルのパスワード |
+| `ANDROID_KEY_ALIAS` | `day-and-night`（`-alias` に指定した名前） |
+| `ANDROID_KEY_PASSWORD` | 鍵のパスワード |
+
+手元で署名付きのAPKを作るときは、同じ名前の環境変数（`ANDROID_KEYSTORE_FILE` に鍵ファイルのパス）を設定して `./gradlew assembleRelease` を実行します。
 
 
 - [要求仕様](doc/requirement.md)
