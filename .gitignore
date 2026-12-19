@@ -14,3 +14,4 @@ android/local.properties
 *.apk
 *.keystore
 *.jks
+release-key/
