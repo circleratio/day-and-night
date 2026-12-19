@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "day-and-night"
+description = "地軸の傾きと昼夜の長さの関係を調べるシミュレータ"
+license = "GPL-3.0-only"
+requires-python = ">=3.12"
+dynamic = ["version"]
+dependencies = ["dash>=4.5,<5", "plotly>=7.2,<8", "numpy>=2"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+day-and-night = "day_and_night.cli:main"
+
+[tool.hatch.version]
+path = "src/day_and_night/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/day_and_night"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

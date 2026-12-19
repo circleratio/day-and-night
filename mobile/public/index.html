@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>昼夜の長さシミュレータ</title>
+  <meta name="description" content="地軸の傾きと昼夜の長さの関係を調べるシミュレータ">
+  <meta name="theme-color" content="#f3f4f6">
+  <meta name="apple-mobile-web-app-title" content="昼夜の長さ">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+<h1>昼夜の長さシミュレータ</h1>
+
+<main>
+  <section class="card result" aria-label="昼夜の長さ">
+    <p id="condition"></p>
+    <table>
+      <thead>
+        <tr>
+          <td></td>
+          <th scope="col">指定 <span id="chosen-tilt"></span> <b id="chosen-kind"></b></th>
+          <th scope="col">現実 23.44度 <b id="real-kind"></b></th>
+          <th scope="col">差</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">昼</th>
+          <td id="chosen-day"></td><td id="real-day"></td><td id="difference-day"></td>
+        </tr>
+        <tr>
+          <th scope="row">夜</th>
+          <td id="chosen-night"></td><td id="real-night"></td><td id="difference-night"></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card view" aria-label="3D表示">
+    <div class="segments" role="group" aria-label="3D表示の切り替え">
+      <button type="button" data-view="globe">地球の昼夜</button>
+      <button type="button" data-view="orbit">公転軌道</button>
+    </div>
+    <canvas id="view" role="img"></canvas>
+    <p id="view-label"></p>
+    <div class="buttons">
+      <button type="button" id="play-rotation">自転を再生</button>
+      <button type="button" id="play-orbit">公転を再生</button>
+      <button type="button" id="pause">一時停止</button>
+      <button type="button" id="reset" aria-label="選択した日付に戻す">日付に戻す</button>
+    </div>
+  </section>
+
+  <section class="card controls" aria-label="条件">
+    <div class="segments" role="group" aria-label="条件の切り替え">
+      <button type="button" data-panel="tilt-panel">傾き</button>
+      <button type="button" data-panel="place-panel">地点</button>
+      <button type="button" data-panel="date-panel">日付</button>
+    </div>
+    <div class="panels">
+      <div id="tilt-panel">
+        <label for="tilt">公転面に垂直な方向からの角度（0～90度）</label>
+        <div class="row">
+          <input id="tilt" type="text" inputmode="decimal" autocomplete="off"
+                 aria-describedby="tilt-error">
+          <button type="button" id="real-tilt">現実の値に戻す</button>
+        </div>
+        <p id="tilt-error" class="error" role="alert"></p>
+        <input id="tilt-slider" type="range" min="0" max="90" step="0.1"
+               aria-label="地軸の傾き">
+      </div>
+      <div id="place-panel">
+        <label for="city">都市</label>
+        <select id="city">
+          <option value="" disabled>緯度・経度で指定中</option>
+        </select>
+        <div class="row">
+          <div>
+            <label for="lat">緯度（0～90度）</label>
+            <div class="joined">
+              <select id="lat-sign" aria-label="北緯・南緯">
+                <option value="1">北緯</option>
+                <option value="-1">南緯</option>
+              </select>
+              <input id="lat" type="text" inputmode="decimal" autocomplete="off"
+                     aria-describedby="lat-error">
+            </div>
+            <p id="lat-error" class="error" role="alert"></p>
+          </div>
+          <div>
+            <label for="lon">経度（0～180度）</label>
+            <div class="joined">
+              <select id="lon-sign" aria-label="東経・西経">
+                <option value="1">東経</option>
+                <option value="-1">西経</option>
+              </select>
+              <input id="lon" type="text" inputmode="decimal" autocomplete="off"
+                     aria-describedby="lon-error">
+            </div>
+            <p id="lon-error" class="error" role="alert"></p>
+          </div>
+        </div>
+      </div>
+      <div id="date-panel">
+        <div class="row">
+          <select id="month" aria-label="月"></select>
+          <select id="day" aria-label="日"></select>
+        </div>
+        <input id="date-slider" type="range" min="0" max="364" step="1" aria-label="日付">
+        <div id="seasons" class="buttons"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="more">
+  <section class="card">
+    <h2>1年間の昼の長さ（時間）</h2>
+    <div id="annual"></div>
+    <div id="annual-legend" class="legend"></div>
+    <p id="annual-value"></p>
+    <fieldset id="compare">
+      <legend>比較する傾き</legend>
+    </fieldset>
+  </section>
+
+  <section class="card">
+    <h2 id="by-tilt-title"></h2>
+    <div id="by-tilt"></div>
+    <div class="legend">
+      <span><i class="mark chosen"></i>指定</span>
+      <span><i class="mark real"></i>現実（23.44度）</span>
+    </div>
+    <p class="note">横軸は地軸の傾き（度）、縦軸は昼の長さ（時間）です。</p>
+  </section>
+
+  <section class="card">
+    <h2>3D表示の見方</h2>
+    <div class="legend" data-legend="globe">
+      <span><i class="line day-arc"></i>緯線の昼の部分</span>
+      <span><i class="line night-arc"></i>緯線の夜の部分</span>
+      <span><i class="line axis"></i>地軸</span>
+      <span><i class="line sun"></i>太陽の方向</span>
+      <span><i class="line equator"></i>赤道</span>
+      <span><i class="mark place"></i>指定地点（裏側では輪）</span>
+    </div>
+    <div class="legend" data-legend="orbit">
+      <span><i class="line axis"></i>現在の地軸</span>
+      <span><i class="line season-axis"></i>春分・夏至・秋分・冬至の地軸</span>
+      <span><i class="line equator"></i>公転軌道</span>
+    </div>
+    <p class="note">太陽・地球の大きさと距離、軌道の形は、見やすさを優先して実際と変えています。公転の再生では自転を省略し、指定地点を常に正午の位置に置いています。</p>
+    <p class="note">昼の長さは、太陽の中心が地平線より上にある時間です。公表されている日の出・日の入りから求めた長さより、東京で10分前後短くなります。</p>
+    <p class="note">海岸線: Natural Earth</p>
+  </section>
+</div>
+<noscript>このアプリにはJavaScriptが必要です。</noscript>
+</body>
+</html>

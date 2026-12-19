@@ -1,0 +1,13 @@
+{
+  "name": "day-and-night-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test",
+    "update-sw": "node tools/update-sw.mjs"
+  }
+}
