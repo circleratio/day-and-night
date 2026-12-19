@@ -7,7 +7,7 @@ import {
 } from "../public/js/geometry.js";
 import { solarLongitude } from "../public/js/model.js";
 
-const fixtures = JSON.parse(readFileSync(new URL("fixtures.json", import.meta.url), "utf8"));
+const fixtures = JSON.parse(readFileSync(new URL("../../testdata/fixtures.json", import.meta.url), "utf8"));
 
 function assertVector(actual, expected, tolerance = 1e-7) {
   actual.forEach((value, i) => assert.ok(

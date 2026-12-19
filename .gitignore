@@ -5,3 +5,10 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# Android / Gradle
+.gradle/
+android/**/build/
+android/local.properties
+.kotlin/
+*.apk

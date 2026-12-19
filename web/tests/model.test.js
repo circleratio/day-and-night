@@ -12,7 +12,7 @@ import {
 } from "../public/js/model.js";
 
 // Values calculated by the desktop version
-const fixtures = JSON.parse(readFileSync(new URL("fixtures.json", import.meta.url), "utf8"));
+const fixtures = JSON.parse(readFileSync(new URL("../../testdata/fixtures.json", import.meta.url), "utf8"));
 
 const near = (actual, expected, message) => assert.ok(
   Math.abs(actual - expected) < 1e-7, `${message}: ${actual} != ${expected}`,

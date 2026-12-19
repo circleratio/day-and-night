@@ -1,4 +1,4 @@
-"""The files exported for the mobile version must match the current calculation."""
+"""The files exported for the other versions must match the current calculation."""
 
 import importlib.util
 import json
@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).parents[1] / "tools/export_mobile_data.py"
-spec = importlib.util.spec_from_file_location("export_mobile_data", SCRIPT)
+SCRIPT = Path(__file__).parents[1] / "tools/export_shared_data.py"
+spec = importlib.util.spec_from_file_location("export_shared_data", SCRIPT)
 export = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(export)
 
@@ -19,4 +19,4 @@ spec.loader.exec_module(export)
 )
 def test_exported_file_is_current(path, build):
     exported = json.loads(path.read_text(encoding="utf-8"))
-    assert exported == build(), "run: python tools/export_mobile_data.py"
+    assert exported == build(), "run: python tools/export_shared_data.py"

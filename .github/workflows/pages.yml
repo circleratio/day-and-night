@@ -1,5 +1,5 @@
-# Test the mobile version and publish mobile/public/ to GitHub Pages.
-name: Publish mobile version
+# Test the web version and publish web/public/ to GitHub Pages.
+name: Publish web version
 
 on:
   push:
@@ -25,11 +25,11 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-        working-directory: mobile
+        working-directory: web
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: mobile/public
+          path: web/public
 
   deploy:
     needs: build

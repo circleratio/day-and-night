@@ -5,9 +5,10 @@
 | 版 | フォルダ | 内容 |
 |---|---|---|
 | PC版 | `desktop/` | PythonでPC内のWebサーバーを起動し、ブラウザで使います |
-| スマホ版 | `mobile/` | スマートフォンのブラウザだけで動くWebアプリです。ホーム画面に追加でき、オフラインでも使えます |
+| Web版 | `web/` | スマートフォンやPCのブラウザだけで動くWebアプリです。ホーム画面に追加でき、オフラインでも使えます |
+| Android版 | `android/` | Androidのアプリです。Web版をそのまま同梱しているので、インストールすればインターネットに接続せずに使えます |
 
-どちらの版も、同じ計算方法で同じ結果を表示します。
+どの版も、同じ計算方法で同じ結果を表示します。
 
 ## PC版
 
@@ -51,15 +52,15 @@ day-and-night --version       # バージョンを表示する
 - **3Dで見る**: ドラッグで視点を回し、ホイールで拡大・縮小します。自転と公転を再生でき、再生中も視点を動かせます。
 - **グラフで見る**: 1年間の昼の長さと、傾きを変えたときの昼の長さを表示します。
 
-## スマホ版
+## Web版
 
-<img src="doc/screenshot-mobile.png" width="300" alt="スマホ版の画面例: 東京、6月21日、傾き45度">
+<img src="doc/screenshot-mobile.png" width="300" alt="Web版の画面例（スマートフォン）: 東京、6月21日、傾き45度">
 
 ### 配信する
 
-`mobile/public/` の中身を、httpsで配信できる静的サイトの置き場所（GitHub Pages、Cloudflare Pages、社内のWebサーバーなど）にそのまま置きます。ビルドは不要です。httpsでない場合も画面は動きますが、オフラインでは使えません。
+`web/public/` の中身を、httpsで配信できる静的サイトの置き場所（GitHub Pages、Cloudflare Pages、社内のWebサーバーなど）にそのまま置きます。ビルドは不要です。httpsでない場合も画面は動きますが、オフラインでは使えません。
 
-GitHub Pagesで配信する場合は、リポジトリの Settings → Pages で Source を「GitHub Actions」にします。以後は `main` ブランチにpushするたびに、`.github/workflows/pages.yml` がテストを実行し、成功すれば `mobile/public/` だけを配信します。
+GitHub Pagesで配信する場合は、リポジトリの Settings → Pages で Source を「GitHub Actions」にします。以後は `main` ブランチにpushするたびに、`.github/workflows/pages.yml` がテストを実行し、成功すれば `web/public/` だけを配信します。
 
 ### 使いかた
 
@@ -68,6 +69,22 @@ GitHub Pagesで配信する場合は、リポジトリの Settings → Pages で
 - **条件を変える**: 「傾き」「地点」「日付」を切り替えて入力します。南緯と西経は、数値の左の欄で選びます。
 - **3Dで見る**: 「地球の昼夜」と「公転軌道」を切り替えます。ドラッグで回転、ピンチで拡大・縮小し、2回続けてタップすると視点が戻ります。
 - **グラフで見る**: 下にスクロールします。年間グラフに触れると、その日の昼の長さを表示します。
+
+## Android版
+
+Web版と同じ画面を、アプリとして使えます。インストールした後は、インターネットに接続していなくても使えます。インターネットへのアクセス権限は使いません。
+
+### 必要環境
+
+- Android 8.0以上
+
+### インストール
+
+APK（`android/app/build/outputs/apk/debug/app-debug.apk`。作りかたは「開発者向け」を参照）を端末にコピーして開き、インストールします。「提供元不明のアプリ」のインストールを許可する必要があります。PCに端末をつないでいる場合は `adb install -r app-debug.apk` でも入れられます。
+
+### 使いかた
+
+アプリ「昼夜の長さ」を起動します。操作はWeb版と同じです。
 
 ## 結果の見方
 
@@ -95,22 +112,33 @@ pip install -e ".[dev]"
 pytest
 ```
 
-スマホ版（Node.js 22以上が必要です。追加のパッケージは使いません）:
+Web版（Node.js 22以上が必要です。追加のパッケージは使いません）:
 
 ```powershell
-cd mobile
+cd web
 npm test
 npm start               # http://127.0.0.1:8080/ で確認する
 npm start -- --lan      # 同じネットワークのスマートフォンからも開けるようにする
 npm run update-sw       # public/ のファイルを変えた後に実行する
 ```
 
-計算方法、都市の一覧、海岸線をPC版で変えたときは、`desktop/` で `python tools/export_mobile_data.py` を実行してスマホ版用のデータを更新し、`mobile/public/js/` も同じ内容に合わせます。合っていない場合は、テストが失敗します。
+計算方法、都市の一覧、海岸線をPC版で変えたときは、`desktop/` で `python tools/export_shared_data.py` を実行して、検証用データ（`testdata/fixtures.json`）と海岸線（`web/public/data/coastline.json`）を更新し、`web/public/js/` も同じ内容に合わせます。合っていない場合は、テストが失敗します。
+
+Android版（JDK 17以上と、Platform 37.2を含むAndroid SDKが必要です。SDKの場所は環境変数 `ANDROID_HOME` か `android/local.properties` の `sdk.dir` で指定します）:
+
+```powershell
+cd android
+.\gradlew testDebugUnitTest     # 単体テスト（端末は不要）
+.\gradlew assembleDebug         # APKを作る
+```
+
+Android版は `web/public/` をビルドのたびにそのまま取り込みます。Web版を変えたら、Android版はビルドし直すだけで同じ内容になります。バージョンも `web/package.json` の `version` に合わせます。
 
 
 - [要求仕様](doc/requirement.md)
-- [設計](doc/spec.md)
-- [実装計画](doc/plan.md)
+- 設計: [共通](doc/spec.md) / [PC版](doc/desktop/spec.md) / [Web版](doc/web/spec.md)
+- [実装計画（PC版・Web版）](doc/plan.md)
+- Android版: [要求仕様](doc/android/requirement.md) / [設計](doc/android/spec.md) / [実装計画](doc/android/plan.md)
 
 ## データの出典
 

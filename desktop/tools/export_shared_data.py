@@ -1,6 +1,7 @@
-"""Export the coastline and the reference values used by the mobile version.
+"""Export the data shared with the other versions: the coastline served by the web
+version and the reference values every version is tested against.
 
-Usage: python tools/export_mobile_data.py
+Usage: python tools/export_shared_data.py
 """
 
 import json
@@ -17,9 +18,9 @@ from day_and_night.charts import polar_threshold
 from day_and_night.cities import CITIES
 from day_and_night.formatting import format_day, format_difference, format_duration
 
-MOBILE = Path(__file__).resolve().parents[2] / "mobile"
-COASTLINE = MOBILE / "public/data/coastline.json"
-FIXTURES = MOBILE / "tests/fixtures.json"
+ROOT = Path(__file__).resolve().parents[2]
+COASTLINE = ROOT / "web/public/data/coastline.json"
+FIXTURES = ROOT / "testdata/fixtures.json"
 
 TILTS = (0, 10, 23.44, 45, 60, 90)
 LATITUDES = (-90, -66.56, -33.87, 0, 35.68, 69.65, 90)
